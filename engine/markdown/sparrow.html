@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>Markdown</title>
+    <link rel="stylesheet" href="sparrow.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <button id="sp-save" title="保存 ⌘S" aria-label="保存">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 3h13l4 4v14H3V3h1 M8 3v6h8V3 M7 21v-8h10v8" />
+          </svg>
+        </button>
+        <button id="sp-print" title="打印 ⌘P" aria-label="打印">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 9V3h12v6 M6 17H3V9h18v8h-3 M6 14h12v7H6z M17 11.5h1" />
+          </svg>
+        </button>
+      </nav>
+      <strong id="name"></strong>
+      <nav id="modes">
+        <button data-mode="write">编辑</button
+        ><button data-mode="both">分栏</button
+        ><button data-mode="read">预览</button>
+      </nav>
+    </header>
+    <main>
+      <textarea
+        id="source"
+        aria-label="Markdown 源码"
+        spellcheck="false"
+      ></textarea>
+      <article id="preview" aria-label="实时预览"></article>
+    </main>
+    <footer>
+      <span>Markdown</span><output id="state" role="status"></output
+      ><span id="count"></span>
+    </footer>
+    <script src="vendor/markdown-it.min.js"></script>
+    <script src="vendor/markdown-it-footnote.min.js"></script>
+    <script src="vendor/markdown-it-task-lists.js"></script>
+    <script src="vendor/purify.min.js"></script>
+    <script src="sparrow.js"></script>
+  </body>
+</html>

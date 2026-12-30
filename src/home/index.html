@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Sparrow Office</title>
+    <link rel="stylesheet" href="home.css" />
+    <link rel="stylesheet" href="contract.css" />
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="sidebar" viewBox="0 0 24 24">
+        <rect x="3" y="4.5" width="18" height="15" rx="3" />
+        <path d="M10 5v14M6 9h1m-1 3h1" />
+      </symbol>
+      <symbol id="house" viewBox="0 0 24 24">
+        <path
+          d="M3.5 10 12 3l8.5 7v8a2 2 0 0 1-2 2h-4v-7h-5v7h-4a2 2 0 0 1-2-2Z"
+        />
+      </symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="6.8" />
+        <path d="m15 15 5.8 5.8" />
+      </symbol>
+      <symbol id="star" viewBox="0 0 24 24">
+        <path
+          d="m12 3 3 5.9 6.5 1-4.7 4.6 1.1 6.4-5.9-3-5.9 3 1.1-6.4-4.7-4.6 6.5-1Z"
+        />
+      </symbol>
+      <symbol id="folder" viewBox="0 0 24 24">
+        <path
+          d="M3 18V6a2 2 0 0 1 2-2h4l2.5 3H18a2 2 0 0 1 2 2v1M3 18l2.5-7h16l-2.7 8H4z"
+        />
+      </symbol>
+      <symbol id="gear" viewBox="0 0 24 24">
+        <path
+          d="M10 3h4l.6 2.1L17 6.5l2.2-.5 2 3.5-1.6 1.7v2l1.6 1.6-2 3.5-2.3-.6-2.3 1.2L14 21h-4l-.6-2.1-2.3-1.2-2.3.6-2-3.5 1.6-1.6v-2L2.8 9.5l2-3.5 2.2.5 2.4-1.4Z"
+        />
+        <circle cx="12" cy="12" r="3.2" />
+      </symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <path d="M3 11a9 9 0 1 1 2 7M3 5v6h5m4-4v5l3 2" />
+      </symbol>
+      <symbol id="new-template" viewBox="0 0 24 24">
+        <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M9 15h6m-3-3v6"/>
+      </symbol>
+      <symbol id="upload" viewBox="0 0 24 24">
+        <path
+          d="M12 16V3m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"
+        />
+      </symbol>
+      <symbol id="device" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="13" rx="2" />
+        <path d="M2 20h20" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M19 12H5m6-6-6 6 6 6" />
+      </symbol>
+    </svg>
+    <aside id="workspace-sidebar">
+      <div class="drag"></div>
+      <nav>
+        <button data-page="home">
+          <svg><use href="#house" /></svg>工作台
+        </button>
+        <button data-page="search">
+          <svg><use href="#search" /></svg>搜索文件<kbd>⌘ K</kbd>
+        </button>
+        <button data-page="favorites">
+          <svg><use href="#star" /></svg>星标文件
+        </button>
+        <button id="contracts">
+          <svg><use href="#upload" /></svg>合同模板
+        </button>
+        <button id="newStudio">
+          <svg><use href="#new-template" /></svg>新建模板
+        </button>
+      </nav>
+      <button class="section" data-page="recent">
+        最近打开 <span>›</span>
+      </button>
+      <div id="recent"></div>
+      <button id="settings">
+        <svg><use href="#gear" /></svg>设置<kbd>⌘ ,</kbd>
+      </button>
+    </aside>
+    <main>
+      <header class="drag">
+        <button id="collapse" aria-controls="workspace-sidebar" title="切换侧栏　⌘⇧L" aria-label="切换侧栏">
+          <svg><use href="#sidebar" /></svg>
+        </button>
+        <button id="back" aria-label="后退">
+          <svg><use href="#arrow" /></svg>
+        </button>
+        <button id="forward" aria-label="前进">
+          <svg><use href="#arrow" /></svg>
+        </button>
+        <strong id="title">工作台</strong>
+        <div class="local">
+          <svg><use href="#device" /></svg>本地工作区
+        </div>
+      </header>
+      <section id="home">
+        <div class="center">
+          <svg class="bird" viewBox="0 0 96 76" aria-hidden="true">
+            <path fill="#93b1f8" d="M7 15 49 31 68 5 61 39 43 51Z" />
+            <path fill="#4a73d9" d="m7 15 47 24-9 16Z" />
+            <path fill="#2846a0" d="m8 68 46-29-5 18Z" />
+            <path fill="#628cf2" d="m31 68 24-33 17-15 18 9-14 3-15 22Z" />
+            <path fill="#365ec5" d="m31 68 30-14 15-22-25 15Z" />
+            <path fill="#233461" d="m76 32 14-3-12-2Z" />
+            <circle fill="#fff" cx="71" cy="27.5" r="1.6" />
+          </svg>
+          <h1>今天想处理什么？</h1>
+          <div id="composer">
+            <textarea
+              maxlength="4000"
+              id="draft"
+              rows="2"
+              aria-label="给 AI 助手的草稿"
+              placeholder="写下处理要求，或直接拖入文件…"
+            ></textarea>
+            <div class="tools">
+              <button id="open" data-open>
+                <svg><use href="#folder" /></svg>打开文件 <kbd>⌘ O</kbd>
+              </button>
+              <small id="hint">也可将文件拖到这里</small>
+            </div>
+          </div>
+          <div id="formats">
+            <button data-open="docx"><i class="docx">W</i>Word 文档</button>
+            <button data-open="xlsx"><i class="xlsx">X</i>Excel 表格</button>
+            <button data-open="pptx">
+              <i class="pptx">P</i>PowerPoint 演示
+            </button>
+            <button data-open="md"><i class="md">M</i>Markdown</button>
+            <button data-open="pdf"><i class="pdf">P</i>PDF</button>
+          </div>
+        </div>
+      </section>
+      <section id="library" hidden>
+        <div class="row">
+          <h2 id="heading"></h2>
+          <button data-open>
+            <svg><use href="#folder" /></svg>打开文件
+          </button>
+        </div>
+        <label
+          ><svg><use href="#search" /></svg
+          ><input
+            type="search"
+            id="query"
+            placeholder="搜索最近打开过的文件"
+            autocomplete="off"
+        /></label>
+        <div id="entries"></div>
+      </section>
+      <div id="notice" role="status" hidden></div>
+    </main>
+    <div id="drop" hidden>
+      <svg><use href="#upload" /></svg>松开以打开文件
+    </div>
+    <dialog>
+      <div class="row">
+        <h2>设置</h2>
+        <button id="closeSettings" aria-label="关闭">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div class="row">
+        外观<select aria-label="外观" id="theme">
+          <option value="system">跟随系统</option>
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
+        </select>
+      </div>
+      <div class="row">最近打开<button id="clear">清除非星标记录</button></div>
+      <p>
+        清除记录不会删除本地文件。AI 服务商和密钥可在打开文件后的 AI
+        助手中设置。
+      </p>
+      <div class="row">
+        <strong>Sparrow Office</strong><button id="about">关于应用</button>
+      </div>
+    </dialog>
+    <script src="home.js"></script>
+    <dialog id="contract">
+      <form id="contractForm">
+        <div class="contractHead">
+          <strong>生成合同</strong
+          ><button type="button" id="dismissContract" aria-label="关闭">
+            <svg><use href="#close" /></svg>
+          </button>
+        </div>
+        <p id="contractName"></p>
+        <p>同名占位符会同步填写。自动识别的内容可取消勾选，保留原文。</p>
+        <div id="contractFields"></div>
+        <div id="contractError" role="alert"></div>
+        <div class="contractEnd">
+          <button type="button" id="changeTemplate">更换模板</button
+          ><span>另存为新文件</span
+          ><button id="generateContract">生成并打开</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="contract.js"></script>
+    <dialog id="studio">
+      <div class="st-head">
+        <strong id="stHeading">新建合同模板</strong
+        ><button id="stClose" aria-label="关闭">✕</button>
+      </div>
+      <div id="stStart">
+        <h2>从已有合同开始</h2>
+        <div class="st-line"><button id="aiImport">选择 DOCX 并用 AI 提取</button><button id="localImport">本地编辑 / 打开已存模板</button></div>
+        <p>打开已有模板请选择目录中的 template.docx。AI 提取会在发送合同正文前再次确认。</p>
+        <h2>用提示生成一份合同</h2>
+        <textarea id="stPrompt" maxlength="2000">
+生成产品采购合同，包含供需双方、商品明细、分批交付计划、付款方式与可选质保条款。</textarea
+        >
+        <div class="st-line">
+          <select id="stProvider">
+            <option value="openai">OpenAI</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="qwen">通义千问</option>
+            <option value="doubao">豆包</option></select
+          ><input
+            id="stModel"
+            placeholder="默认模型 · 豆包需填写接入点"
+          /><input
+            id="stKey"
+            type="password"
+            autocomplete="off"
+            placeholder="API Key · 仅本次使用"
+          />
+        </div>
+        <p>
+          生成新合同时仅发送提示。留空密钥时使用本应用已配置的服务或环境变量。请勿输入真实交易信息。
+        </p>
+        <div class="st-actions">
+          <button id="stSample">使用本地样例</button
+          ><button class="st-primary" id="stAI">AI 推荐模板</button>
+        </div>
+      </div>
+      <div id="stDesign" hidden>
+        <div class="st-grid">
+          <div class="st-document">
+            <input id="stTitle" maxlength="80" aria-label="合同标题" />
+            <div class="st-line" id="stTools">
+              <button>＋ 字段</button><button>＋ 表格</button
+              ><button>＋ 循环段落</button><button>＋ 可选条款</button>
+            </div>
+            <textarea
+              id="stBody"
+              spellcheck="false"
+              aria-label="模板正文"
+              maxlength="16000"
+            ></textarea>
+            <p>
+              在正文里改字段名或列名，右侧同步更新。相同字段只填写一次。金额独立填写，签署前请核对条款与合计。
+            </p>
+          </div>
+          <div class="st-controls">
+            <strong>表单组件</strong>
+            <div id="stConfig"></div>
+          </div>
+        </div>
+        <div class="st-actions">
+          <button id="stBack">返回</button><button id="stTry">试填合同</button
+          ><button class="st-primary" id="stSave">保存模板并打开 Word</button>
+        </div>
+      </div>
+      <div id="stFill" hidden>
+        <p>填写各项内容，按需增减明细行与条款。生成的合同会另存为新文件。</p>
+        <form id="stForm">
+          <div id="stValues"></div>
+          <div class="st-actions">
+            <button type="button" id="stEdit">返回设计</button
+            ><button class="st-primary" id="stGenerate">生成合同并打开</button>
+          </div>
+        </form>
+      </div>
+      <div id="stError" role="alert"></div>
+    </dialog>
+    <script src="blueprint.js"></script>
+    <script src="studio.js"></script><script src="launch.js"></script>
+  </body>
+</html>

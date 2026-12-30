@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Sparrow AI</title>
+  <link rel="stylesheet" href="panel.css" />
+  <header>
+    <b><span class="spark">✦</span> AI 助手</b
+    ><button id="settings">设置</button
+    ><button id="hide" title="收起 · ⌘⇧A" aria-label="收起">×</button>
+  </header>
+  <div class="model">
+    <i></i
+    ><select id="provider" aria-label="服务商"></select
+    ><small id="model"></small>
+  </div>
+  <section hidden id="options">
+    <h3>模型设置</h3>
+    <label>模型或接入点 ID<input id="modelId" autocomplete="off" /></label>
+    <label
+      >API Key<input
+        id="key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+    /></label>
+    <label class="remember"
+      ><input type="checkbox" id="remember" />使用 macOS
+      钥匙串保护并记住配置</label
+    >
+    <p>取消勾选后保存会移除已存密钥。测试连接会发送固定问候语，可能计费。</p>
+    <div class="actions">
+      <button id="forget">清除</button><button id="check">测试连接</button
+      ><button class="primary" id="config">完成</button>
+    </div>
+  </section>
+  <main>
+    <div id="intro">
+      <div class="badge">✦</div>
+      <h2>想怎么处理选区？</h2>
+      <p id="hint"></p>
+      <div id="examples"></div>
+    </div>
+    <div id="thread" aria-live="polite"></div>
+  </main>
+  <div id="notice" role="status"></div>
+  <footer>
+    <div class="scope">
+      <select aria-label="发送范围" id="scope">
+        <option value="selection">当前选区 · 可编辑</option>
+        <option value="document">全文 · 仅读取</option></select
+      ><small id="memory">最近 6 轮</small>
+    </div>
+    <div class="composer">
+      <textarea
+        id="prompt"
+        maxlength="4000"
+        rows="3"
+        placeholder="输入要求，例如精简这段文字…"
+        aria-label="输入要求"
+      ></textarea>
+      <div class="actions">
+        <button id="clear">清空</button><small>⌘ Enter</small
+        ><button class="primary" id="send">发送 ↑</button>
+      </div>
+    </div>
+    <small id="privacy"></small>
+  </footer>
+  <script src="panel.js"></script>
+</html>

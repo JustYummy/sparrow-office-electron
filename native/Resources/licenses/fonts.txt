@@ -1,0 +1,27 @@
+Sparrow Office bundled font notices
+
+These fonts remain under the SIL Open Font License 1.1. The license files
+below are included in the same directory. The fonts are unmodified.
+
+Carlito 1.104 (Regular, Italic, Bold, Bold Italic)
+Copyright 2013 The Carlito Project Authors. Reserved Font Name Carlito.
+https://github.com/googlefonts/carlito
+Carlito-OFL.txt
+
+Liberation Mono, Sans and Serif 2.1.5 (Regular, Italic, Bold, Bold Italic)
+Digitized data copyright (c) 2010 Google Corporation.
+Copyright (c) 2012 Red Hat, Inc.
+https://github.com/liberationfonts/liberation-fonts/tree/2.1.5
+Liberation-OFL.txt
+
+Noto Sans CJK SC Regular
+Copyright 2014-2021 Adobe (http://www.adobe.com/).
+Noto is a trademark of Google Inc.
+https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese
+NotoSans-OFL.txt
+
+Noto Serif CJK SC Regular
+Copyright 2017-2024 Adobe (http://www.adobe.com/).
+Noto is a trademark of Google Inc.
+https://github.com/notofonts/noto-cjk/tree/main/Serif/OTF/SimplifiedChinese
+NotoSerif-OFL.txt

@@ -1,0 +1,189 @@
+#studio {
+  width: min(1040px, 94vw);
+  padding: 22px 26px;
+  max-height: 94vh;
+}
+#studio:has(#stStart:not([hidden])) {
+  width: 680px;
+}
+#studio input:not([type="checkbox"]),
+#studio select,
+#studio textarea {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  border-radius: 8px;
+  min-width: 0;
+  font-size: 13px;
+  outline: none;
+}
+#studio :is(input, select, textarea):focus {
+  border-color: var(--accent);
+}
+#studio input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--accent);
+}
+#studio textarea {
+  resize: none;
+  width: 100%;
+  line-height: 1.85;
+  user-select: text;
+}
+#studio #stPrompt {
+  height: 120px;
+  font-size: 15px;
+  padding: 12px;
+}
+.st-head,
+.st-line,
+.st-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.st-head {
+  justify-content: space-between;
+  font-size: 17px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+#studio .st-line {
+  margin: 10px 0;
+}
+#studio .st-actions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+#studio button {
+  padding: 7px 11px;
+}
+#studio .st-primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+#studio #stClose {
+  border: 0;
+}
+.st-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(272px, 1fr);
+  gap: 20px;
+  height: min(65vh, 690px);
+  margin-top: 16px;
+}
+.st-document {
+  display: flex;
+  flex-direction: column;
+}
+#studio #stTitle {
+  font-size: 19px;
+  font-weight: 600;
+  border: 0;
+  padding: 4px;
+}
+#studio #stBody {
+  flex: 1;
+  font-size: 14px;
+  padding: 14px;
+  line-height: 2;
+}
+#studio #stTools {
+  flex-wrap: wrap;
+}
+#studio #stTools button {
+  padding: 4px 7px;
+}
+#studio p {
+  margin: 10px 0;
+}
+.st-controls,
+#stValues {
+  background: var(--side);
+  border-radius: 12px;
+  padding: 14px;
+  overflow: auto;
+}
+#stValues {
+  max-height: 59vh;
+}
+#studio .st-field {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+#studio .st-field > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#studio .st-field span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#studio .st-field input:not([type="checkbox"]) {
+  margin-top: 7px;
+}
+#studio label {
+  display: block;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+#studio #stValues label {
+  flex: 1;
+  min-width: 110px;
+}
+#studio #stValues label :is(input:not([type="checkbox"]), select) {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+}
+#studio #stValues .st-line {
+  flex-wrap: wrap;
+}
+#studio .st-group {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+#studio .st-group strong {
+  margin-right: auto;
+}
+#stError:not(:empty) {
+  color: light-dark(#a52d22, #ffa69b);
+  margin-top: 8px;
+}
+#stBack,
+#stEdit {
+  margin-right: auto;
+}
+#studio #stProvider {
+  min-width: 115px;
+}
+#studio #stValues > .st-line {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+#studio #stValues .st-group label {
+  min-width: 120px;
+}
+#studio.reconfig .st-document {
+  display: none;
+}
+#studio.reconfig .st-grid {
+  display: block;
+  overflow: auto;
+}
+#studio.reconfig .st-controls {
+  columns: 2;
+  column-gap: 30px;
+}
+#studio.reconfig .st-field {
+  break-inside: avoid;
+}
+#studio.reconfig .st-controls > strong {
+  display: block;
+  column-span: all;
+}

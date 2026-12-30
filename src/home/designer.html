@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none';style-src 'self';script-src 'self';base-uri 'none';form-action 'none'"
+  />
+  <link rel="stylesheet" href="designer.css" />
+  <body>
+    <header>
+      <div><strong>模板设计</strong></div>
+      <nav>
+        <button id="design" class="active">组件配置</button
+        ><button id="trial">试填数据</button>
+      </nav>
+    </header>
+    <div id="status" role="status"></div>
+    <section id="setup">
+      <div class="line">
+        <input
+          id="name"
+          placeholder="选中左侧文字，输入字段名"
+          maxlength="64"
+        /><button id="add">＋ 绑定选区</button>
+      </div>
+      <div class="line">
+        <b id="count"></b><button id="addCustom">＋ 自定义添加</button
+        ><button id="sync" title="在 Word 中删除或撤销后同步">同步正文</button>
+      </div>
+    </section>
+    <dialog id="custom">
+      <form id="newControl">
+        <div class="line">
+          <strong>自定义添加</strong
+          ><button type="button" id="closeCustom" aria-label="关闭">×</button>
+        </div>
+        <nav>
+          <button type="button" id="asContent">内容控件</button
+          ><button type="button" id="asRadio">单选框</button
+          ><button type="button" id="asProduct">产品表格</button>
+        </nav>
+        <div id="choice">
+          <label>关联组件 · Key<select id="choiceKey"></select></label>
+          <label id="existing">已有选项<select id="choices"></select></label
+          ><label
+            >选项值 · Value<input
+              id="choiceValue"
+              maxlength="64"
+              placeholder="选择或输入，例如 货到付款"
+          /></label>
+
+          <p>按正文嵌套深度自动配色，同一判断的起止标记使用相同颜色。</p>
+        </div>
+        <label id="customNameLabel"
+          >组件名称<input
+            id="customName"
+            maxlength="64"
+            placeholder="例如 付款方式"
+        /></label>
+        <div id="contentSettings">
+          <label>关联数据<select id="linkSource"></select></label>
+          <label id="kindLabel"
+            >输入类型<select id="kind">
+              <option value="text">文本</option>
+              <option value="number">数字</option>
+              <option value="date">日期</option>
+              <option value="checkbox">复选框</option>
+            </select></label
+          >
+          <label id="formatLabel">显示格式<select id="format"></select></label>
+          <label id="placesLabel"
+            >小数位数<input type="number" id="places" min="0" max="8" value="2"
+          /></label>
+        </div>
+        <section id="product" hidden>
+          <div class="line">
+            <label
+              >表格名称<input
+                id="tableName"
+                maxlength="40"
+                value="产品信息" /></label
+            ><label
+              >合计字段<input
+                id="totalName"
+                maxlength="40"
+                value="产品含税总价"
+            /></label>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>表头文字</th>
+                <th>字段名称</th>
+                <th>用途</th>
+                <th>排序与移除</th>
+              </tr>
+            </thead>
+            <tbody id="columns"></tbody>
+          </table>
+          <button id="addColumn" type="button">＋ 添加列</button>
+        </section>
+        <p id="help"></p>
+        <p id="customError" role="alert"></p>
+        <button id="create">添加</button>
+      </form>
+    </dialog>
+    <main id="list"></main>
+    <footer id="ai">
+      <div class="line">
+        <b>✦ AI 模板助手</b
+        ><button id="config" aria-expanded="false">模型设置</button>
+      </div>
+      <div id="settings" hidden>
+        <div class="line">
+          <select aria-label="服务商" id="provider">
+            <option value="openai">OpenAI</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="qwen">通义千问</option>
+            <option value="doubao">豆包</option></select
+          ><input id="model" placeholder="模型或接入点 ID" aria-label="模型" />
+        </div>
+        <input
+          type="password"
+          id="key"
+          placeholder="API Key（仅本窗口使用）"
+          autocomplete="off"
+          aria-label="API Key"
+        />
+      </div>
+      <div id="draft">
+        <textarea
+          id="prompt"
+          maxlength="2000"
+          rows="2"
+          placeholder="添加服务明细表，用单价 × 数量计算小计，再汇总到服务总额…"
+          aria-label="模板修改要求"
+        ></textarea>
+        <div class="line">
+          <label><input type="checkbox" id="selection" /> 附带选区</label
+          ><button id="ask" title="⌘ / Ctrl + Enter">生成预览</button>
+        </div>
+      </div>
+      <div id="review" hidden>
+        <div role="status" id="changes"></div>
+        <div class="line">
+          <button id="discard">取消</button><button id="apply">确认应用</button>
+        </div>
+      </div>
+      <small id="scope"></small>
+    </footer>
+    <form hidden id="form">
+      <div id="values"></div>
+      <button id="test">生成测试文件并打开</button>
+    </form>
+    <script src="rules.js"></script>
+    <script src="designer-ui.js"></script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "name": "@sparrow/office-electron",
+  "version": "0.6.0-alpha.2",
+  "description": "Local Euro-Office Lite editor for Electron on Apple Silicon",
+  "license": "AGPL-3.0-only",
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "native",
+    "engine",
+    "sidecar/src",
+    "sidecar/Cargo.*",
+    "scripts",
+    "tsconfig.json",
+    "demo.cjs",
+    "tests",
+    "NOTICE*"
+  ],
+  "scripts": {
+    "prepack": "node scripts/check-fonts.cjs",
+    "test:fonts": "node tests/font-cache.cjs",
+    "build": "cargo build --release --manifest-path sidecar/Cargo.toml && cp sidecar/target/release/office-sidecar native/ && swiftc src/Print.swift -o native/office-print && tsc",
+    "start": "electron demo.cjs",
+    "test:close": "electron tests/close.cjs",
+    "test:formats": "electron tests/formats.cjs",
+    "test:home": "electron tests/home.cjs",
+    "test:titlebar": "electron tests/titlebar.cjs",
+    "test:agent": "electron tests/agent.cjs",
+    "test:ai": "electron tests/ai.cjs && npm run test:agent",
+    "test": "electron tests/roundtrip.cjs && electron tests/api.cjs",
+    "test:contracts": "electron tests/contracts.cjs",
+    "test:studio": "electron tests/studio.cjs",
+    "test:designer": "electron tests/designer.cjs",
+    "test:native-controls": "electron tests/native-controls.cjs"
+  },
+  "peerDependencies": {
+    "electron": ">=40"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "electron": "44.4.2",
+    "prettier": "^3.6.2",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.8.15",
+    "jszip": "^3.10.1"
+  }
+}

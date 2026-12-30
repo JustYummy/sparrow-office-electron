@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=IE8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+  <title>Euro-Office Lite</title>
+  <script>
+    // Set before the first paint so a light theme never flashes dark.
+    try {
+      if (localStorage.getItem('eo-start-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch (e) {}
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+
+    :root {
+      --bg: #0A0C10;
+      --glow-a: rgba(124, 108, 255, 0.16);
+      --glow-b: rgba(45, 212, 191, 0.07);
+      --fg: #ECEEF3;
+      --muted: #8D95A7;
+      --line: rgba(255, 255, 255, 0.07);
+      --line-hi: rgba(255, 255, 255, 0.18);
+      --tile: rgba(255, 255, 255, 0.025);
+      --tile-hi: rgba(255, 255, 255, 0.055);
+      --pop: rgba(20, 23, 30, 0.96);
+      --shadow: rgba(0, 0, 0, 0.5);
+      --overlay: rgba(10, 12, 16, 0.92);
+      --focus: #8AB4FF;
+      --warn: #F5D48A;
+      --lite-a: #B4BBE6;
+      --lite-b: #6FD6C2;
+      --k-word: #8AB4FF;
+      --k-cell: #6EE7B7;
+      --k-slide: #FDBA74;
+      --k-pdf: #FDA4AF;
+      --k-markdown: #C4B5FD;
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg: #F5F6F8;
+      --glow-a: rgba(124, 108, 255, 0.10);
+      --glow-b: rgba(45, 212, 191, 0.08);
+      --fg: #0E1116;
+      --muted: #596274;
+      --line: rgba(15, 17, 22, 0.08);
+      --line-hi: rgba(15, 17, 22, 0.20);
+      --tile: rgba(255, 255, 255, 0.6);
+      --tile-hi: #FFFFFF;
+      --pop: rgba(255, 255, 255, 0.98);
+      --shadow: rgba(15, 17, 22, 0.12);
+      --overlay: rgba(245, 246, 248, 0.92);
+      --focus: #2563EB;
+      --warn: #B7791F;
+      --lite-a: #5F64A8;
+      --lite-b: #16806F;
+      --k-word: #2563EB;
+      --k-cell: #059669;
+      --k-slide: #C2410C;
+      --k-pdf: #E11D48;
+      --k-markdown: #7C3AED;
+      color-scheme: light;
+    }
+
+    body {
+      font-family: 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Ubuntu, Cantarell, 'Noto Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(900px 520px at 50% 18%, var(--glow-a), transparent 70%),
+        radial-gradient(700px 480px at 70% 75%, var(--glow-b), transparent 70%),
+        var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+    }
+    /* With the editor shown, the radial gradients under it are repainted on
+       every keystroke and scroll step when WebKitGTK paints without
+       compositing. They stay while the start screen or the opening indicator
+       is shown, and while an editor loads behind the start screen:
+       body.editor-behind::before copies this background. */
+    body:not(.editor-behind):has(> #start-screen.hidden):has(iframe[name="frameEditor"]) {
+      background: var(--bg);
+    }
+    button, select { font-family: inherit; }
+
+    /* margin:auto on the inner block centers it and still scrolls from the top
+       when the window is shorter than the content. */
+    .start { display: flex; height: 100%; overflow-y: auto; padding: 3.5rem 2rem 4rem; }
+    .start.hidden { display: none; }
+    .start-inner {
+      margin: auto; width: 100%; max-width: 780px;
+      display: flex; flex-direction: column; align-items: center; gap: 3rem;
+    }
+
+    .brand { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+    h1 { font-size: 52px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+    .wordmark-lite {
+      background: linear-gradient(90deg, var(--lite-a), var(--lite-b));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .version { font-size: 12px; color: var(--muted); letter-spacing: 0.06em; }
+    .brand-rule { width: 240px; height: 1px; background: linear-gradient(90deg, transparent, var(--line-hi), transparent); }
+
+    .create { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+    .actions { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; }
+    .btn {
+      height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      border-radius: 18px; border: 1px solid var(--line); background: var(--tile); color: var(--fg);
+      font-size: 13px; cursor: pointer;
+      transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), background 0.25s ease, border-color 0.25s ease;
+    }
+    .btn:hover { transform: translateY(-3px); background: var(--tile-hi); border-color: var(--line-hi); }
+    .btn .icon { width: 32px; height: 32px; transition: transform 0.25s cubic-bezier(.2, .8, .2, 1); }
+    .btn:hover .icon { transform: scale(1.06); }
+    .btn[data-type="word"] .icon { color: var(--k-word); }
+    .btn[data-type="cell"] .icon { color: var(--k-cell); }
+    .btn[data-type="slide"] .icon { color: var(--k-slide); }
+    .btn[data-new-markdown] .icon { color: var(--k-markdown); }
+    .btn[data-edit-pdf] .icon { color: var(--k-pdf); }
+
+    .btn.btn-open {
+      height: 40px; flex-direction: row; gap: 10px; padding: 0 14px;
+      border: 0; border-radius: 10px; background: transparent;
+    }
+    .btn.btn-open:hover { transform: none; background: var(--tile); }
+    .btn.btn-open .icon { width: 16px; height: 16px; color: currentColor; }
+    .btn.btn-open:hover .icon { transform: none; }
+    /* Open file and New from template side by side, one under the other when
+       the window is too narrow for both. */
+    .open-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    kbd {
+      font-family: inherit; font-size: 11px; color: var(--muted);
+      border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px;
+    }
+
+    #placeholder {
+      position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+      display: none;
+    }
+    #placeholder.active { display: block; }
+
+    /* An editor created while its document is converted loads behind a copy
+       of the page background, the start screen above it as it was. */
+    body.editor-behind::before {
+      content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 1;
+      background: inherit;
+    }
+    body.editor-behind .start { position: relative; z-index: 2; }
+    body.editor-behind iframe[name="frameEditor"] { position: absolute; left: 0; top: 0; }
+
+    /* Full window so it also catches clicks meant for the start screen. */
+    #opening {
+      position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 1000;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1rem; background: var(--overlay); cursor: progress;
+    }
+    #opening.active { display: flex; }
+    .opening-spinner {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid var(--line-hi); border-top-color: var(--lite-b);
+      animation: opening-spin 0.8s linear infinite;
+    }
+    .opening-text {
+      font-size: 0.95rem; color: var(--muted); max-width: 88vw;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    @keyframes opening-spin { to { transform: rotate(360deg); } }
+
+    .settings { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 10; text-align: left; }
+    .settings-toggle {
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; padding: 0; border-radius: 10px;
+      background: transparent; border: 1px solid transparent; color: var(--muted); cursor: pointer;
+    }
+    .settings-toggle:hover { background: var(--tile); color: var(--fg); }
+    .settings-toggle[aria-expanded="true"] { background: var(--tile); color: var(--fg); border-color: var(--line); }
+    .settings-toggle svg { width: 18px; height: 18px; }
+    .settings-panel {
+      position: absolute; top: calc(100% + 0.4rem); right: 0;
+      width: min(272px, 88vw); padding: 0.4rem 0.9rem;
+      max-height: calc(100vh - 4.5rem); overflow-y: auto;
+      background: var(--pop); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: 0 24px 60px var(--shadow);
+    }
+    .settings-section { padding: 0.7rem 0; }
+    .settings-section summary { cursor: pointer; font-size: 13px; }
+    .settings-section summary:focus-visible { outline: 2px solid var(--focus); }
+    #editor-shortcuts {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem; font-size: 13px; overflow-wrap: anywhere; margin-bottom: 0;
+    }
+    #editor-shortcuts dd { margin: 0; text-align: end; white-space: nowrap; }
+    .settings-section + .settings-section { border-top: 1px solid var(--line); }
+    .settings-label {
+      display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .theme-switch {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+      padding: 3px; border-radius: 10px; border: 1px solid var(--line);
+    }
+    .theme-option {
+      height: 32px; border: 0; border-radius: 7px; background: transparent;
+      color: var(--muted); font-size: 12px; cursor: pointer;
+    }
+    .theme-option:hover { color: var(--fg); }
+    .theme-option[aria-pressed="true"] { background: var(--tile-hi); color: var(--fg); }
+    .settings-panel select {
+      width: 100%;
+      background-color: transparent;
+      border: 1px solid var(--line);
+      color: var(--fg);
+      padding: 0.45rem 0.6rem;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%238D95A7' stroke-width='1.4' d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.6rem center;
+      padding-right: 1.6rem;
+    }
+    .settings-panel select option { background: var(--bg); color: var(--fg); }
+    .settings-panel select:hover { border-color: var(--line-hi); }
+    .settings-panel select:focus { outline: none; border-color: var(--focus); }
+    .settings-panel .recent-clear { padding-left: 0; }
+    .settings-panel .recent-toggle { margin-top: 0; }
+    .settings-panel .settings-note { margin: 0.45rem 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+    /* The whole path shows, on as many lines as it needs. */
+    .folder-path { font-size: 12px; color: var(--fg); overflow-wrap: anywhere; margin-bottom: 0.25rem; }
+    .folder-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn:focus-visible,
+    .recent-item:focus-visible,
+    .recent-clear:focus-visible,
+    .recover-action:focus-visible,
+    .settings-toggle:focus-visible,
+    .settings-panel button:focus-visible,
+    .settings-panel input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    /* Same look as the recent list below, minus the clickable row: these rows
+       carry two buttons of their own, so the row itself is not a button. */
+    .recover, .recent { width: 100%; text-align: left; }
+    .recover { margin-bottom: -1.5rem; }
+    .recover-item {
+      display: flex; align-items: center; gap: 0.75rem; width: 100%;
+      border: 1px solid var(--warn); border-radius: 12px; color: var(--fg);
+      padding: 0.5rem 0.75rem; margin-bottom: 0.4rem; font-size: 13px;
+    }
+    .recover-icon {
+      flex: 0 0 auto; min-width: 1.6rem; height: 1.4rem; padding: 0 0.25rem; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line-hi); color: var(--muted); font-size: 0.65rem; font-weight: 600;
+    }
+    .recover-name {
+      flex: 1 1 auto; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .recover-date { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+    .recover-action {
+      flex: 0 0 auto; background: none; border: 1px solid var(--line-hi);
+      color: var(--fg); cursor: pointer; font-family: inherit;
+      font-size: 12px; padding: 0.25rem 0.6rem; border-radius: 8px;
+    }
+    .recover-action:hover { background: var(--tile-hi); }
+
+    .recent-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 0.75rem; margin-bottom: 0.25rem;
+      font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .recent-clear {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 12px; letter-spacing: normal; text-transform: none;
+      padding: 0.35rem 0.5rem; border-radius: 8px;
+    }
+    .recent-clear:hover { background: var(--tile); color: var(--fg); }
+    .recent-list { list-style: none; max-height: 236px; overflow-y: auto; }
+    .recent-item {
+      display: grid; grid-template-columns: 16px minmax(0, 1.4fr) minmax(0, 1.6fr) auto;
+      align-items: center; gap: 1rem; width: 100%; height: 46px;
+      background: transparent; border: 0; border-radius: 12px; color: var(--fg);
+      padding: 0 0.75rem; cursor: pointer; text-align: left; font-family: inherit; font-size: 13px;
+    }
+    .recent-item:hover { background: var(--tile); }
+    .recent-icon {
+      width: 16px; height: 16px; background-color: var(--muted);
+      -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat;
+      --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4M18 11v10H6V7'/%3E%3C/svg%3E");
+    }
+    .recent-icon[data-kind="word"] {
+      background-color: var(--k-word);
+      --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 5h12M6 10h12M6 15h12M6 20h7'/%3E%3C/svg%3E");
+    }
+    .recent-icon[data-kind="cell"] {
+      background-color: var(--k-cell);
+      --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 6h4M10 6h4M16 6h4M4 12h4M10 12h4M16 12h4M4 18h4M10 18h4M16 18h4'/%3E%3C/svg%3E");
+    }
+    .recent-icon[data-kind="slide"] {
+      background-color: var(--k-slide);
+      --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8V5H7M17 5h3.5v3M20.5 13v3H17M7 16H3.5v-3'/%3E%3C/svg%3E");
+    }
+    .recent-icon[data-kind="pdf"] { background-color: var(--k-pdf); }
+    .recent-icon[data-kind="markdown"] {
+      background-color: var(--k-markdown);
+      --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 17V7l4 5 4-5v10M17.5 7v10M15 14.5l2.5 2.5 2.5-2.5'/%3E%3C/svg%3E");
+    }
+    .recent-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recent-path {
+      color: var(--muted); font-size: 12px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .recent-date { color: var(--muted); font-size: 12px; text-align: right; }
+    .recent-empty { color: var(--muted); font-size: 13px; padding: 0.5rem 0.75rem; }
+    .recent-toggle {
+      display: flex; align-items: center; gap: 0.5rem; margin-top: 0.7rem;
+      font-size: 13px; color: var(--fg); cursor: pointer;
+    }
+    .recent-toggle input { accent-color: var(--focus); cursor: pointer; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="start-screen" class="start">
+    <div class="settings">
+      <button type="button" class="settings-toggle" id="settings-toggle"
+              aria-expanded="false" aria-controls="settings-panel"
+              data-i18n-label="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
+             stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/>
+          <circle cx="15" cy="7" r="2"/>
+          <circle cx="9" cy="17" r="2"/>
+        </svg>
+      </button>
+      <div class="settings-panel" id="settings-panel" role="dialog"
+           data-i18n-label="settings" aria-label="Settings" hidden>
+        <div class="settings-section">
+          <span class="settings-label" data-i18n="appearance">Appearance</span>
+          <div class="theme-switch" role="group" data-i18n-label="appearance" aria-label="Appearance">
+            <button type="button" class="theme-option" data-theme-choice="dark"
+                    aria-pressed="true" data-i18n="themeDark">Dark</button>
+            <button type="button" class="theme-option" data-theme-choice="light"
+                    aria-pressed="false" data-i18n="themeLight">Light</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <label class="settings-label" for="lang-select" data-i18n="interfaceLanguage">Interface language</label>
+          <select id="lang-select"></select>
+        </div>
+        <div class="settings-section">
+          <span class="settings-label" data-i18n="spellCheck">Spell check</span>
+          <button type="button" class="recent-clear" id="add-language"
+                  data-i18n="addLanguage">Add spell check language…</button>
+        </div>
+        <div class="settings-section">
+          <span class="settings-label" data-i18n="recentFiles">Recent files</span>
+          <label class="recent-toggle">
+            <input type="checkbox" id="recent-remember">
+            <span data-i18n="rememberRecent">Remember recent files</span>
+          </label>
+        </div>
+        <div class="settings-section">
+          <span class="settings-label" data-i18n="documentsFolder">Documents folder</span>
+          <p class="folder-path" id="documents-folder-path"></p>
+          <div class="folder-actions" role="group" data-i18n-label="documentsFolder" aria-label="Documents folder">
+            <button type="button" class="recent-clear" id="documents-folder-choose"
+                    data-i18n="chooseFolder">Choose…</button>
+            <button type="button" class="recent-clear" id="documents-folder-reset"
+                    data-i18n="resetFolder" hidden>Reset</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <span class="settings-label" data-i18n="templatesFolder">Templates folder</span>
+          <p class="folder-path" id="templates-folder-path"></p>
+          <div class="folder-actions" role="group" data-i18n-label="templatesFolder" aria-label="Templates folder">
+            <button type="button" class="recent-clear" id="templates-folder-choose"
+                    data-i18n="chooseFolder">Choose…</button>
+            <button type="button" class="recent-clear" id="templates-folder-reset"
+                    data-i18n="resetFolder" hidden>Reset</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <label class="settings-label" for="new-format-select" data-i18n="newFormatSetting">Default format for new documents</label>
+          <select id="new-format-select">
+            <option value="ooxml" data-i18n="newFormatOoxml">Microsoft Office (OOXML)</option>
+            <option value="odf" data-i18n="newFormatOdf">OpenDocument (ODF)</option>
+          </select>
+          <p class="settings-note" data-i18n="newFormatNote">New documents, also those from a template, are offered in this format the first time they are saved.</p>
+        </div>
+        <details class="settings-section">
+          <summary data-i18n="editorShortcuts">Default editor shortcuts</summary>
+          <dl id="editor-shortcuts"></dl>
+        </details>
+        <div class="settings-section" id="dmabuf-section" hidden>
+          <label class="settings-label" for="dmabuf-select" data-i18n="dmabufSetting">Hardware acceleration</label>
+          <select id="dmabuf-select">
+            <option value="auto" data-i18n="dmabufAuto">Automatic</option>
+            <option value="on" data-i18n="dmabufOn">On</option>
+            <option value="off" data-i18n="dmabufOff">Off</option>
+          </select>
+          <p class="settings-note" data-i18n="dmabufRestart">Applies after restarting the app.</p>
+          <p class="settings-note" id="dmabuf-env" data-i18n="dmabufEnvSet" hidden>This app was started with WEBKIT_DISABLE_DMABUF_RENDERER set. That value is used and this setting is ignored.</p>
+        </div>
+        <div class="settings-section" id="title-bar-section" hidden>
+          <label class="settings-label" for="title-bar-select" data-i18n="titleBarSetting">Title bar</label>
+          <select id="title-bar-select">
+            <option value="app" data-i18n="titleBarApp">From the app</option>
+            <option value="system" data-i18n="titleBarSystem">From the system</option>
+            <option value="none" data-i18n="titleBarNone">None</option>
+          </select>
+          <p class="settings-note" data-i18n="titleBarRestart">Applies after restarting the app.</p>
+          <p class="settings-note" id="title-bar-gnome" data-i18n="titleBarGnome" hidden>On GNOME, the window may not move when you drag it with this option.</p>
+          <p class="settings-note" id="title-bar-override" data-i18n="titleBarOverride" hidden>This app was started with --system-title-bar, --no-title-bar or EURO_OFFICE_LITE_TITLE_BAR. That choice is used and this setting is ignored.</p>
+        </div>
+      </div>
+    </div>
+    <div class="start-inner">
+      <div class="brand">
+        <h1 aria-label="EOLite">EO<span class="wordmark-lite">Lite</span></h1>
+        <p class="version">v0.18.18-alpha</p>
+        <div class="brand-rule" aria-hidden="true"></div>
+      </div>
+
+      <div class="create">
+        <div class="actions">
+          <button class="btn" data-type="word">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 5h12M6 9.5h12M6 14h12M6 18.5h7"/></svg>
+            <span data-i18n="document">Document</span>
+          </button>
+          <button class="btn" data-type="cell">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h4M10 6h4M16 6h4M4 12h4M10 12h4M16 12h4M4 18h4M10 18h4M16 18h4"/></svg>
+            <span data-i18n="spreadsheet">Spreadsheet</span>
+          </button>
+          <button class="btn" data-type="slide">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 8V5H7M17 5h3.5v3M20.5 13v3H17M7 16H3.5v-3M12 19v1.5"/><path d="M10.5 9 14 10.5 10.5 12z"/></svg>
+            <span data-i18n="presentation">Presentation</span>
+          </button>
+          <button class="btn" data-new-markdown="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 17V7l4 5 4-5v10"/><path d="M17.5 7v10M15 14.5l2.5 2.5 2.5-2.5"/></svg>
+            <span data-i18n="markdown">Markdown</span>
+          </button>
+          <button class="btn" data-edit-pdf="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4"/><path d="M18 11v10H6V7"/><path d="M9 14h6M9 17.5h3.5"/></svg>
+            <span data-i18n="editPdf">Edit PDF</span>
+          </button>
+        </div>
+        <div class="open-row">
+          <button class="btn btn-open" data-open="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v6H4V6h6"/></svg>
+            <span data-i18n="openFile">Open file</span>
+            <kbd id="open-shortcut">Ctrl O</kbd>
+          </button>
+          <button class="btn btn-open" data-new-from-template="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 4h8l4 4v10"/><path d="M4 8h10v12H4z"/><path d="M7 14h4M9 12v4"/></svg>
+            <span data-i18n="newFromTemplate">New from template…</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="recover" id="recover-block" hidden>
+        <div class="recent-head">
+          <span data-i18n="recoveredDocuments">Recovered documents</span>
+          <button type="button" class="recent-clear" id="recover-discard-all"
+                  data-i18n="discardAll">Discard all</button>
+        </div>
+        <ul class="recent-list" id="recover-list"></ul>
+      </div>
+
+      <div class="recent">
+        <div class="recent-head" id="recent-head">
+          <span data-i18n="recentFiles">Recent files</span>
+          <button type="button" class="recent-clear" id="recent-clear" data-i18n="clearRecent">Clear</button>
+        </div>
+        <ul class="recent-list" id="recent-list"></ul>
+        <p class="recent-empty" id="recent-empty" data-i18n="noRecentFiles">No recent files yet</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="placeholder"></div>
+
+  <div id="opening" role="status" aria-live="polite">
+    <div class="opening-spinner"></div>
+    <p class="opening-text" id="opening-text"></p>
+  </div>
+
+  <script src="bridge.js"></script>
+  <script src="button-hint-patch.js"></script>
+  <script src="web-apps/apps/api/documents/api.js"></script>
+  <script src="font-patches.js"></script>
+  <script src="editor-patches.js"></script>
+  <link rel="stylesheet" href="titlebar.css">
+  <script src="titlebar.js"></script>
+</body>
+</html>

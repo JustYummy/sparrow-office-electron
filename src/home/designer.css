@@ -1,0 +1,487 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #232323);
+  --card: light-dark(#f6f7fa, #303030);
+  --line: light-dark(#dedfe6, #454545);
+  --dim: light-dark(#646775, #babac0);
+  --ink: light-dark(#23252a, #eee);
+  --blue: light-dark(#3562be, #a3bcff);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  border-left: 1px solid var(--line);
+  font: 13px/1.5 system-ui;
+}
+header,
+#setup {
+  padding: 13px 16px 0;
+}
+header > div,
+.line,
+nav,
+summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+}
+strong {
+  font-size: 17px;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  min-width: 0;
+  padding: 7px 9px;
+}
+button {
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover {
+  background: var(--card);
+  color: var(--blue);
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#save,
+#test {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 15px;
+}
+nav {
+  margin: 14px 0 10px;
+  background: var(--card);
+  border-radius: 9px;
+  padding: 3px;
+}
+nav button {
+  flex: 1;
+  background: none;
+  border: 0;
+}
+nav .active {
+  background: var(--bg);
+  font-weight: 600;
+  box-shadow: 0 1px 4px #0001;
+}
+#status {
+  padding: 0 16px;
+  color: var(--blue);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#name {
+  flex: 1;
+}
+#sync,
+.locate {
+  color: var(--blue);
+  border: 0;
+  background: none;
+}
+main,
+#values {
+  overflow: auto;
+  min-height: 0;
+  padding: 0 16px 16px;
+}
+details,
+.group {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  margin: 8px 0;
+  overflow: hidden;
+}
+summary {
+  cursor: pointer;
+  background: var(--card);
+  padding: 8px 10px;
+}
+summary span {
+  flex: 1;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+summary small,
+.hint,
+label {
+  color: var(--dim);
+  font-size: 12px;
+}
+summary:before {
+  content: "›";
+  font-size: 17px;
+}
+details[open] summary:before {
+  transform: rotate(90deg);
+}
+.grid,
+#values,
+.subgrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  align-content: start;
+}
+.grid,
+.subgrid {
+  padding: 12px;
+}
+label {
+  grid-column: span 3;
+}
+label > input:not([type="checkbox"]),
+label > select {
+  margin-top: 4px;
+  width: 100%;
+  color: var(--ink);
+  display: block;
+  font-size: 13px;
+}
+.full,
+.group,
+.hint {
+  grid-column: 1/-1;
+}
+.third {
+  grid-column: span 2;
+}
+.hint {
+  overflow-wrap: anywhere;
+}
+#form:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+#values {
+  padding-top: 14px;
+}
+#test {
+  margin: 10px 16px 16px;
+}
+.group > .line {
+  background: var(--card);
+  padding: 9px;
+}
+.subgrid + .subgrid {
+  border-top: 1px solid var(--line);
+}
+[hidden] {
+  display: none !important;
+}
+
+.computed::before {
+  content: "自动";
+  margin-right: 4px;
+  color: var(--blue);
+}
+.computed input,
+.computed select:disabled {
+  background: var(--card);
+  opacity: 1;
+  color: var(--blue);
+}
+.grid b.full {
+  font-size: 12px;
+  font-weight: 500;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+main {
+  flex: 1;
+}
+#status {
+  max-height: 10vh;
+  overflow: auto;
+}
+#ai {
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--line);
+  overflow: auto;
+  max-height: 52vh;
+  flex: none;
+}
+#ai b,
+#config {
+  color: var(--blue);
+}
+#config {
+  border: none;
+  font-size: 12px;
+  padding: 3px 5px;
+}
+#draft,
+#changes {
+  padding: 10px;
+  margin: 7px 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+#draft:focus-within {
+  border-color: var(--blue);
+}
+#ai textarea {
+  display: block;
+  font: inherit;
+  color: inherit;
+  background: none;
+  resize: none;
+  border: none;
+  width: 100%;
+  outline: none;
+  margin-bottom: 6px;
+}
+#ai label {
+  display: flex;
+  align-items: center;
+}
+#ask,
+#apply {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 6px 13px;
+}
+#scope {
+  color: var(--dim);
+  font-size: 11px;
+}
+#settings input {
+  flex: 1;
+  width: 100%;
+}
+#settings .line {
+  margin: 6px 0;
+}
+#changes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 30vh;
+  overflow: auto;
+  line-height: 1.8;
+}
+#custom {
+  width: calc(100% - 32px);
+  max-height: 94vh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: inherit;
+  background: var(--bg);
+  padding: 18px;
+  box-shadow: 0 10px 36px #0003;
+}
+#custom::backdrop {
+  background: #0005;
+}
+#custom label {
+  display: block;
+  flex: 1;
+  margin: 10px 0;
+}
+#custom input[type="color"] {
+  height: 35px;
+  padding: 4px;
+}
+#custom p {
+  font-size: 12px;
+  color: var(--dim);
+}
+#custom #customError {
+  color: light-dark(#b21f25, #ff9797);
+}
+#create {
+  width: 100%;
+  color: var(--bg);
+  background: var(--ink);
+}
+.target {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  scroll-margin: 10px;
+}
+.target > summary,
+#addCustom {
+  color: var(--blue);
+}
+.radioGroup {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 3px;
+  min-width: 0;
+}
+.radioGroup label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 12px 4px 0;
+  flex-direction: row-reverse;
+  color: inherit;
+}
+.radioGroup label input[type="radio"] {
+  width: auto;
+  margin: 0;
+}
+.grid input[type="color"] {
+  width: 32px;
+  height: 26px;
+  padding: 2px;
+}
+#custom {
+  margin: 0;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  padding: clamp(44px, 8vh, 90px) 32px 36px;
+  background: var(--card);
+}
+#newControl {
+  max-width: 840px;
+  margin: auto;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 18px;
+  padding: 24px 32px;
+  box-shadow: 0 10px 28px #0001;
+}
+#newControl > nav {
+  margin: 22px 0;
+}
+#newControl strong {
+  font-size: 21px;
+}
+#newControl label {
+  font-size: 13px;
+}
+#newControl input,
+#newControl select {
+  padding: 10px;
+}
+#newControl #create {
+  padding: 11px;
+  margin-top: 8px;
+}
+#product table,
+.sheet table {
+  border-spacing: 0;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+#product th,
+.sheet th {
+  background: var(--card);
+  color: var(--dim);
+  font-weight: 500;
+  padding: 9px;
+  white-space: nowrap;
+}
+#product td {
+  padding: 5px;
+  white-space: nowrap;
+}
+#product td input {
+  width: 100%;
+}
+#product td button {
+  margin-left: 3px;
+}
+#addColumn {
+  margin: 10px 0;
+  color: var(--blue);
+}
+.sheet {
+  overflow: auto;
+  min-width: 0;
+}
+.sheet td,
+.sheet th {
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.sheet label {
+  display: block;
+  font-size: 0;
+}
+.sheet label::before {
+  display: none;
+}
+.sheet label input:not([type="checkbox"]),
+.sheet label select {
+  min-width: 116px;
+  border-radius: 0;
+  border: 0;
+  margin: 0;
+  padding: 10px;
+  font-size: 13px;
+}
+.sheet label input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.sheet td button {
+  border: 0;
+}
+#values .group {
+  min-width: 0;
+}
+.group > .line b {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group.wideGrid {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  margin: 0;
+  padding: 54px 28px 20px;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+}
+.wideGrid > .line {
+  padding: 15px;
+}
+.wideGrid .sheet {
+  max-height: calc(100vh - 150px);
+}
+.wideGrid th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.tableTotal {
+  padding: 10px 14px;
+  background: var(--card);
+  font-weight: 600;
+}
+.tableTotal output {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+}
